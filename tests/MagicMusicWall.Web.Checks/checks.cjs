@@ -15,10 +15,12 @@ async function run() {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let total = 6000, guest = false, offline = false, authExpired = false, delayOffset = -1;
+    let demo = process.env.MMW_CAPTURE_SCREENSHOTS === '1';
+    let total = demo ? 3 : 6000, guest = false, offline = false, authExpired = false, delayOffset = -1;
     let releaseDelayed, delayedStarted;
     const commands = [];
-    const item = index => ({ id: 'duplicate', title: 'Track ' + index, artist: 'Test Artist', album: 'Test Album', duration: '3:00', isVideo: false });
+    let speakerReady = false;
+    const item = index => ({ id: 'duplicate', title: demo ? ['Morning Tide','Still Water','Coastal Drive'][index] : 'Track ' + index, artist: demo ? 'Harbor Lights' : 'Test Artist', album: demo ? 'Shorelines' : 'Test Album', duration: '3:00', isVideo: false });
     await page.route(origin + '/**', async route => {
       const url = new URL(route.request().url());
       const endpoint = url.pathname;
@@ -31,12 +33,20 @@ async function run() {
       else if (endpoint === '/api/access') result = { queueOnly: guest };
       else if (endpoint === '/api/state') result = {
         currentId: total ? 'duplicate' : null,
-        title: 'Track ' + Math.max(0, total - 1), artist: 'Test Artist',
+        title: item(Math.max(0, total - 1)).title, artist: item(0).artist,
         queue: Array.from({ length: Math.min(total, 500) }, (_, i) => item(i)), queueTotal: total,
         currentQueueItem: total ? item(total - 1) : null, currentQueueIndex: total - 1,
-        playlists: [], audioOutputs: [{ id: '', name: 'Default' }], browserPlaybackEnabled: !guest,
+        playlists: [], audioOutputs: [{ id: '', name: 'Default' }, ...(speakerReady ? [{id:'speaker',name:'Kitchen speaker'}] : [])], browserPlaybackEnabled: !guest,
         volume: 50, durationMs: 180000, positionMs: 0
       };
+      else if (endpoint === '/api/bluetooth/scan') {
+        await new Promise(resolve => setTimeout(resolve, 2200));
+        result = { devices: [{id:'test',name:'Kitchen speaker',paired:true},{id:'new',name:'Headphones',paired:false}], message:'Choose a device.' };
+      }
+      else if (endpoint === '/api/bluetooth/test') {
+        speakerReady = true;
+        result = {outputId:'speaker',message:'Connected. Choose Use output.'};
+      }
       else if (endpoint === '/api/queue') {
         const offset = Number(url.searchParams.get('offset') || 0);
         if (offset === delayOffset) { delayedStarted?.(); await new Promise(resolve => { releaseDelayed = resolve; }); }
@@ -52,9 +62,37 @@ async function run() {
     const waitRange = text => page.waitForFunction(expected => document.querySelector('#queueRange').textContent === expected, text);
     const waitConnected = () => page.waitForFunction(() => document.querySelector('#connection').textContent === 'Connected');
     await page.goto(origin);
+    if (demo) {
+      await waitConnected();
+      await page.locator('#queue .track-main').first().waitFor();
+      await page.screenshot({path:path.join(results,'web-remote.png'),fullPage:true});
+      await page.setViewportSize({width:390,height:844});
+      await page.screenshot({path:path.join(results,'web-remote-phone.jpg'),fullPage:true,quality:90});
+      demo = false;
+      total = 6000;
+      await page.reload();
+    }
     await waitRange('1–100 of 6000');
     assert.match(await page.title(), /Magic/);
     assert.equal(new URL(page.url()).origin, origin);
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#bluetoothPanel summary').click();
+    await page.locator('#scanBluetooth').click();
+    await page.waitForFunction(() => document.querySelector('#scanBluetooth').disabled);
+    await page.locator('#bluetoothDevice').selectOption('new');
+    assert.equal(await page.locator('#connectBluetooth').textContent(), 'Pair and connect');
+    await page.locator('#bluetoothDevice').selectOption('test');
+    assert.equal(await page.locator('#connectBluetooth').textContent(), 'Connect');
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('#bluetoothPanel').screenshot({path:path.join(results,'bluetooth.png')});
+    await page.locator('#connectBluetooth').click();
+    await page.waitForFunction(() => document.querySelector('#audioOutput').value === 'speaker');
+    assert.equal(commands.length, 0);
+    await page.locator('#applyAudio').click();
+    await page.waitForFunction(() => !document.querySelector('#applyAudio').disabled);
+    assert.equal(commands.at(-1).audioOutputId, 'speaker');
+    await page.locator('#bluetoothPanel summary').click();
+    await page.setViewportSize({width:1440,height:1000});
     await page.locator('#queueCurrentPage').click();
     await waitRange('5901–6000 of 6000');
     assert.equal(await page.locator('#queue .current').getAttribute('data-queue-index'), '5999');
@@ -121,6 +159,7 @@ async function run() {
     guest = true; await page.reload();
     await page.waitForFunction(() => document.querySelector('#connection').textContent === 'Guest · connected');
     assert(await page.locator('#pcControls').isHidden());
+    assert(await page.locator('#bluetoothPanel').isHidden());
     assert(await page.locator('#clearQueue').isHidden());
     assert(await page.locator('#listenMode').isDisabled());
     assert(await page.locator('#queue .track-main').first().isDisabled());

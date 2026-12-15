@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Applies to Magic Music Wall **1.0.2**.
+Applies to Magic Music Wall **1.0.3**.
 
 [Documentation home](README.md)
 
@@ -15,6 +15,10 @@ Start with the visible status message in the player or Setup. It usually identif
 5. If another app also fails through the same output, fix the Windows/device connection before changing the music library.
 
 The player checks VLC's reported route and pauses when it detects an unexpected change. This cannot guarantee that Windows emits no sound before its route-change notification arrives.
+
+## Bluetooth speaker missing from the remote
+
+Use **Control PC → Now playing → Bluetooth speakers & headphones → Search for Bluetooth audio** with full access. Turn on Bluetooth on the PC and put new speakers in pairing mode. Check the PC for a Windows prompt. Saved devices may be offline. If the connection succeeds but the output is missing, choose **Refresh outputs**, select the speaker, and press **Use output**. See the [Bluetooth remote instructions](WEB-REMOTE.md#connect-bluetooth-audio-from-the-remote).
 
 ## Bluetooth is choppy
 

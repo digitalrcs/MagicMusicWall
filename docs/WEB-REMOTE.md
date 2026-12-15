@@ -1,6 +1,6 @@
 # Control the PC or listen in a browser
 
-Applies to Magic Music Wall **1.0.2**.
+Applies to Magic Music Wall **1.0.3**.
 
 [Documentation home](README.md)
 
@@ -89,7 +89,18 @@ When **Shuffle** is enabled in the desktop player, the web remote's **Control PC
 
 In **Control PC**, expand **Now playing** to change **Shuffle**, **Repeat queue**, and **Repeat track**. These controls use the same saved settings as the desktop player and update when another controller changes them.
 
-Choose a **PC audio output**, then select **Use output**. **Refresh outputs** reloads the Windows device list. Connect Bluetooth devices in Windows first. Audio-output selection is unavailable while casting; stop casting in the Windows app before selecting a PC output. These controls do not change the phone or browser's audio output in **Listen/watch here** mode.
+Choose a **PC audio output**, then select **Use output**. **Refresh outputs** reloads the Windows device list. Stop casting in the Windows app before changing PC audio. These controls do not change the phone or browser's output in **Listen/watch here** mode.
+
+### Connect Bluetooth audio from the remote
+
+1. In **Control PC → Now playing**, open **Bluetooth speakers & headphones**. Turn on the speaker near the Windows PC. For a new device, put it in pairing mode.
+2. Select **Search for Bluetooth audio**. The PC searches for nearby Classic Bluetooth audio devices and lists saved audio outputs. A saved device may be out of range.
+3. Choose a device and select **Connect** for a saved device, **Pair and connect** for a new one, or **Select output** for an active connection. Approve any Windows pairing prompt on the PC.
+4. Check the selected **PC audio output** and press **Use output** to switch playback.
+
+![Phone controls showing a saved Bluetooth speaker and Connect button](images/bluetooth.png)
+
+Only the full remote can search and connect. If a device is missing, make sure Bluetooth is on and the speaker is free to connect. Search again if the list expires. For LE-only pairing or a driver that does not support reconnect, connect in Windows Bluetooth settings and select **Refresh outputs**.
 
 ## Collapse sections
 

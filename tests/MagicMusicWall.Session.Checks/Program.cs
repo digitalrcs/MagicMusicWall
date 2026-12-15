@@ -75,6 +75,14 @@ internal static class Program
                 queueList.SelectedIndex = 2;
                 var bridgeType = typeof(MainWindow).GetNestedType("RemoteBridge", BindingFlags.NonPublic)!;
                 var bridge = (MagicMusicWall.Streaming.IRemoteControl)Activator.CreateInstance(bridgeType, window)!;
+                if (Environment.GetEnvironmentVariable("MMW_CHECK_BLUETOOTH") == "1")
+                {
+                    var bluetooth = (MagicMusicWall.Streaming.IRemoteBluetooth)bridge;
+                    var scan = await bluetooth.BluetoothAsync(null, CancellationToken.None);
+                    Check(scan.Devices is not null, $"Bluetooth scan returned {scan.Devices?.Count} results. {scan.Message}");
+                    var stale = await bluetooth.BluetoothAsync(Guid.NewGuid(), CancellationToken.None);
+                    Check(stale.OutputId is null && stale.Message.StartsWith("Search again"), "unknown Bluetooth choice rejected");
+                }
                 var restoredState = await bridge.GetStateAsync(CancellationToken.None);
                 Check(restoredState.PositionMs == 9000 && restoredState.DurationMs == 60000, "remote reports restored paused position and duration");
                 await bridge.ExecuteAsync(new MagicMusicWall.Streaming.RemoteCommand("seek", PositionMs: 12000), CancellationToken.None);

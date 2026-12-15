@@ -30,6 +30,11 @@
     .pc-settings>label{display:block;font-size:12px;color:var(--muted);margin:12px 0 8px}.pc-settings select{width:100%;min-width:0;min-height:44px;background:var(--raised);color:var(--text);border:1px solid #80718f;border-radius:8px;padding:8px;font-size:13px}
     .queue-options,.output-actions{display:flex;gap:12px;flex-wrap:wrap}.queue-options label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}.queue-options input{width:20px;height:20px;accent-color:var(--accent)}
     .output-actions{margin-top:10px}.output-actions button{font-size:12px;flex:1}.pc-settings .mode-help{margin-top:10px}
+    #bluetoothPanel{margin-top:14px;border:1px solid #635975;border-radius:10px;padding:0 12px}
+    #bluetoothPanel summary{cursor:pointer;padding:13px 0;font-size:14px;font-weight:600}
+    #bluetoothPanel summary::marker{color:var(--accent)}
+    #bluetoothChoices label{display:block;margin:12px 0 6px;font-size:12px;color:var(--muted)}
+    #bluetoothStatus{margin-bottom:12px;overflow-wrap:anywhere}
     @media(max-width:760px){.section-body{padding:14px}.player-section>.player{padding:18px}.section-card>summary{padding:14px}.layout{gap:16px}}
     .selection-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.selection-toolbar button{font-size:12px;min-height:44px;padding:8px 10px}
     .directory .selection-column{width:44px}.directory .selection-cell{padding:0;text-align:center}.selection-hit{display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer}.selection-hit input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
@@ -75,7 +80,18 @@
             <label for="audioOutput">PC audio output</label>
             <select id="audioOutput" disabled><option value="">Windows default output</option></select>
             <div class="output-actions"><button id="applyAudio" type="button" disabled>Use output</button><button id="refreshAudio" type="button" disabled>Refresh outputs</button></div>
-            <p id="audioHelp" class="mode-help">Connect Bluetooth devices in Windows first. This changes the PC output.</p>
+            <p id="audioHelp" class="mode-help"></p>
+            <details id="bluetoothPanel">
+              <summary>Bluetooth speakers &amp; headphones</summary>
+              <p class="mode-help">Search near the Windows PC. For a new device, turn on pairing mode first.</p>
+              <div class="output-actions"><button id="scanBluetooth" type="button" disabled>Search for Bluetooth audio</button></div>
+              <div id="bluetoothChoices" hidden>
+                <label for="bluetoothDevice">Bluetooth device</label>
+                <select id="bluetoothDevice"></select>
+                <div class="output-actions"><button id="connectBluetooth" type="button" disabled>Connect</button></div>
+              </div>
+              <p id="bluetoothStatus" class="mode-help" role="status"></p>
+            </details>
           </div>
         </div>
         <div id="browserControls" class="browser-controls" hidden><button id="listenCurrent" class="listen-current" type="button" disabled>Listen to PC’s current track here</button><audio id="browserAudio" controls preload="none" hidden></audio><video id="browserVideo" controls preload="none" playsinline hidden></video><div class="browser-transport"><button id="browserPrevious" type="button" disabled>← Previous</button><button id="browserNext" type="button" disabled>Next →</button></div><p id="browserStatus" class="browser-status" role="status">Choose a song or video to play on this device.</p></div>
@@ -122,6 +138,7 @@
     });
     let settingsPending = false;
     let audioSelectionDirty = false;
+    let bluetoothPending = false;
     let audioOptionsSignature = '';
     const storageKey = 'magicMusicWall.remoteKey';
     const linkOptions = new URLSearchParams(location.hash.slice(1));
@@ -278,6 +295,7 @@
       $('signInMessage').hidden = !message;
     }
     function requireSignIn(message = '') {
+      clearBluetooth();
       authRequired = true;
       ++authVersion;
       clearTimeout(pollTimer);
@@ -676,12 +694,16 @@
     function renderPcSettings() {
       const disabled = !connected || queueOnly || playbackMode !== 'pc' || settingsPending;
       for (const id of ['pcShuffle', 'pcRepeat', 'pcRepeatOne', 'refreshAudio']) $(id).disabled = disabled;
-      const outputDisabled = disabled || state?.canChangeAudioOutput === false;
+      const outputDisabled = disabled || bluetoothPending || state?.canChangeAudioOutput === false;
+      $('scanBluetooth').disabled = outputDisabled;
+      $('bluetoothDevice').disabled = outputDisabled;
+      $('connectBluetooth').disabled = outputDisabled || !$('bluetoothDevice').value;
+      $('refreshAudio').disabled = disabled || bluetoothPending;
       $('audioOutput').disabled = outputDisabled;
       $('applyAudio').disabled = outputDisabled;
       $('audioHelp').textContent = state?.canChangeAudioOutput === false
         ? 'Stop casting in the Windows app before changing PC audio output.'
-        : 'Connect Bluetooth devices in Windows first. This changes the PC output.';
+        : 'Choose an output and select Use output to switch PC playback.';
       if (!state || settingsPending) return;
       $('pcShuffle').checked = state.shuffle === true;
       $('pcRepeat').checked = state.repeatQueue === true;
@@ -700,6 +722,56 @@
       }
       if (!audioSelectionDirty && document.activeElement !== $('audioOutput')) $('audioOutput').value = text(state.audioOutputId);
     }
+    function clearBluetooth() {
+      $('bluetoothDevice').replaceChildren();
+      $('bluetoothChoices').hidden = true;
+      $('bluetoothStatus').textContent = '';
+    }
+    function updateBluetoothAction() {
+      const status = $('bluetoothDevice').selectedOptions[0]?.dataset.status;
+      $('connectBluetooth').textContent = status === 'New' ? 'Pair and connect' : status === 'Connected' ? 'Select output' : 'Connect';
+    }
+    async function bluetoothRequest(scan) {
+      const selected = $('bluetoothDevice').value;
+      if (bluetoothPending || settingsPending || queueOnly || !connected || playbackMode !== 'pc' ||
+          state?.canChangeAudioOutput === false || (!scan && !selected)) return;
+      const version = authVersion;
+      bluetoothPending = true;
+      if (scan) clearBluetooth();
+      renderPcSettings();
+      const status = $('bluetoothStatus');
+      status.textContent = scan ? 'Searching near the PC…' : 'Connecting… Approve any Windows pairing prompt on the PC.';
+      try {
+        const result = await api('/api/bluetooth/' + (scan ? 'scan' : encodeURIComponent(selected)),
+          { method:'POST', body:'{}', timeoutMs: scan ? 30000 : 120000 });
+        if (version !== authVersion || queueOnly) return;
+        if (result.devices?.length) {
+          for (const d of result.devices) {
+            const label = d.connected ? 'Connected' : d.paired ? 'Saved' : 'New';
+            const option = new Option(d.name + ' · ' + label, d.id);
+            option.dataset.status = label;
+            $('bluetoothDevice').add(option);
+          }
+          $('bluetoothChoices').hidden = false;
+          updateBluetoothAction();
+        }
+        status.textContent = result.message;
+        if (result.outputId) {
+          await refreshState(true);
+          if (version !== authVersion || queueOnly) return;
+          if (Array.from($('audioOutput').options).some(o => o.value === result.outputId)) {
+            $('audioOutput').value = result.outputId;
+            audioSelectionDirty = true;
+            $('bluetoothChoices').hidden = true;
+          } else status.textContent = 'Connected. Refresh outputs and select the device.';
+        }
+      } catch (error) {
+        if (version === authVersion) status.textContent = error.message;
+      } finally { bluetoothPending = false; renderPcSettings(); }
+    }
+    $('scanBluetooth').addEventListener('click', () => bluetoothRequest(true));
+    $('connectBluetooth').addEventListener('click', () => bluetoothRequest(false));
+    $('bluetoothDevice').addEventListener('change', updateBluetoothAction);
     async function playbackSetting(action, values = {}) {
       if (settingsPending || !connected || playbackMode !== 'pc') return;
       settingsPending = true;

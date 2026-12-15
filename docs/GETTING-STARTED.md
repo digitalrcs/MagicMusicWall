@@ -1,6 +1,6 @@
 # Get started with Magic Music Wall
 
-Applies to Magic Music Wall **1.0.2**.
+Applies to Magic Music Wall **1.0.3**.
 
 [All guides](README.md) · [Download the latest release](https://github.com/digitalrcs/MagicMusicWall/releases/latest)
 

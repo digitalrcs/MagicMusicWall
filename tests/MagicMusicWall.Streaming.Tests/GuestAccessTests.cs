@@ -18,6 +18,11 @@ public sealed class GuestAccessTests
         Assert.Contains("\"queueOnly\":true", await client.GetStringAsync("/api/access"));
         var state = await client.GetFromJsonAsync<RemoteState>("/api/state");
         Assert.False(state!.BrowserPlaybackEnabled); Assert.False(state.CanChangeAudioOutput);
+        foreach (var operation in new[] { "scan", Guid.NewGuid().ToString() })
+        {
+            using var bluetooth = await client.PostAsJsonAsync("/api/bluetooth/" + operation, new { });
+            Assert.Equal(HttpStatusCode.Forbidden, bluetooth.StatusCode);
+        }
         using var append = await client.PostAsJsonAsync("/api/command", new RemoteCommand("queue-item", ItemId: "song"));
         Assert.Equal(HttpStatusCode.NoContent, append.StatusCode); Assert.Equal(1, control.Executed);
         foreach (var action in new[] { "next", "pause", "clear-queue", "play-item", "queue-next", "remove-queue-item" })

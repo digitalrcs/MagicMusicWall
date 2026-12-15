@@ -14,7 +14,7 @@ Playwright 1.61.1 is pinned in the lockfile. Dependencies install only in this t
 
 Checks include 6,000-track pagination, exact duplicate occurrences, absolute play indices, late page responses, shrinking queues, persisted browser queues, clear/undo, reconnect without command replay, queue retention through session expiry and reauthentication, stale-file removal, guest controls, desktop and 390px phone layout, and uncaught JavaScript errors. Requests and media IDs are synthetic.
 
-Screenshots are saved to ignored `results/`, or the directory specified by `MMW_WEB_RESULTS`. They are test evidence, not documentation screenshots. The maintained documentation screenshots are captured from an isolated running desktop application and its real remote bridge.
+Screenshots are saved to ignored `results/`, or the directory specified by `MMW_WEB_RESULTS`. Set `MMW_CAPTURE_SCREENSHOTS=1` for the desktop and phone guide images using a three-song demonstration collection. The Bluetooth detail image uses a simulated saved speaker. The checks verify scan and connection controls, pairing labels, explicit output selection and guest restrictions.
 
 To test the server's authorization and paging contracts from the repository root:
 

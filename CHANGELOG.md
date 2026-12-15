@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.3 — Bluetooth audio from the web remote
+
+- Search for Bluetooth audio devices near the PC from the full web remote, reconnect saved speakers or start Windows pairing, then choose **Use output** to switch playback.
+
 ## 1.0.2 — Independent mini player
 
 - Keep the always-on-top mini player visible when the main window is minimized, and restore an existing minimized mini player when reopened. Closing the main window still closes both windows.

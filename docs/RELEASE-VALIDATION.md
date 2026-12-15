@@ -1,5 +1,11 @@
 # Release validation
 
+## Version 1.0.3 Bluetooth remote
+
+The Windows Release build passed all 26 native session checks with `MMW_CHECK_BLUETOOTH=1`. The optional checks search for Bluetooth audio and reject an unknown selection without connecting a device. The 244 streaming tests passed, including guest restrictions on both Bluetooth routes.
+
+Chromium checks used the embedded remote with simulated devices to exercise discovery, pairing labels, output selection and explicit switching on a phone-sized screen. The remote screenshots use demonstration data. Physical pairing, reconnection and audible output still require a test with the intended speaker.
+
 ## Version 1.0.2 mini-player fix
 
 All 24 native session checks pass, including independent mini-player visibility when the main window is minimized, restoring an existing minimized mini player, closing the mini without closing the main window, and closing both on application exit. The new visibility regression was reproduced against the previous implementation before applying the fix. The broader 1.0.0 baseline below remains historical evidence.

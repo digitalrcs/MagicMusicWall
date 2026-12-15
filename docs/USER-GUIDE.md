@@ -1,6 +1,6 @@
 # Listen to your collection
 
-Applies to Magic Music Wall **1.0.2**.
+Applies to Magic Music Wall **1.0.3**.
 
 [Documentation home](README.md) · [Install first](WINDOWS-INSTALLER.md)
 
@@ -15,7 +15,7 @@ Click **Library tools** at the bottom left to hide or show the tool buttons and 
 3. Select the device in the audio-output list beside the bottom playback controls. Start at a comfortable volume.
 4. Add and play a song using the steps below.
 
-The device's name in the list does not by itself prove that a Bluetooth connection is healthy. If sound is choppy or absent, use the [audio troubleshooting steps](TROUBLESHOOTING.md#no-sound-or-the-wrong-output).
+You can also [search for and connect Bluetooth speakers from the full web remote](WEB-REMOTE.md#connect-bluetooth-audio-from-the-remote). The device's name in the list does not by itself prove that a Bluetooth connection is healthy. If sound is choppy or absent, use the [audio troubleshooting steps](TROUBLESHOOTING.md#no-sound-or-the-wrong-output).
 
 ## Add music and play it
 

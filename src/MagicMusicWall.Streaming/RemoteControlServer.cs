@@ -27,6 +27,12 @@ public interface IRemoteControl
 public sealed record RemoteItem(string Id, string Title, string Artist, string Album, string Duration, bool IsVideo);
 public sealed record RemotePlaylist(string Id, string Name, int Count);
 public sealed record RemoteAudioOutput(string Id, string Name);
+public sealed record BluetoothChoice(Guid Id, string Name, bool Paired, bool Connected);
+public sealed record BluetoothResult(string Message, IReadOnlyList<BluetoothChoice>? Devices = null, string? OutputId = null);
+public interface IRemoteBluetooth
+{
+    Task<BluetoothResult> BluetoothAsync(Guid? device, CancellationToken cancellation);
+}
 public sealed record RemoteState(string? CurrentId, string Title, string Artist, bool IsPlaying,
     long PositionMs, long DurationMs, int Volume, string Output,
     IReadOnlyList<RemoteItem> Queue, IReadOnlyList<RemotePlaylist> Playlists, int CurrentQueueIndex = -1, bool BrowserPlaybackEnabled = false,
@@ -156,6 +162,19 @@ public sealed partial class RemoteControlServer : IAsyncDisposable
             application.MapGet("/brand-logo.png", () => Results.Bytes(logo, "image/png"));
             signIn.MapRoutes(application, IsAuthorized);
             application.MapGet("/api/access", (HttpContext context) => Results.Json(new { queueOnly = IsGuest(context.Request) }));
+            application.MapPost("/api/bluetooth/{operation}", async (HttpContext context, string operation) =>
+            {
+                if (control is not IRemoteBluetooth bluetooth) return Results.NotFound();
+                if (!context.Request.HasJsonContentType()) return Results.StatusCode(415);
+                Guid? device = null;
+                if (operation != "scan")
+                {
+                    if (!Guid.TryParseExact(operation, "D", out var id)) return Results.BadRequest();
+                    device = id;
+                }
+                using var request = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, lifetime.Token);
+                return Results.Json(await bluetooth.BluetoothAsync(device, request.Token));
+            });
             application.MapGet("/api/folders", async (HttpContext context) =>
             {
                 var folder = context.Request.Query["folder"];
