@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.0.3"
+  #define AppVersion "1.0.4"
 #endif
 #ifndef PayloadDirectory
   #error PayloadDirectory must point to a clean self-contained published application.
@@ -9,6 +9,10 @@
 #endif
 
 [Setup]
+#ifdef UseCodeSigning
+SignTool=mmw
+SignedUninstaller=yes
+#endif
 AppId={{6B57A0A4-EB92-4996-BD9A-2F722366832C}
 AppName=Magic Music Wall
 AppVersion={#AppVersion}

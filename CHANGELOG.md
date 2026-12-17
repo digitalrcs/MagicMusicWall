@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.4 — Signed Windows release
+
+- Sign the Windows app, project DLLs, installer and embedded uninstaller with Azure Artifact Signing. The portable and USB packages include the signed binaries.
+- Verify the publisher and timestamp before packaging and document how to check the Windows signature.
+
 ## 1.0.3 — Bluetooth audio from the web remote
 
 - Search for Bluetooth audio devices near the PC from the full web remote, reconnect saved speakers or start Windows pairing, then choose **Use output** to switch playback.

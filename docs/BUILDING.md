@@ -1,6 +1,6 @@
 # Build and package Magic Music Wall
 
-Applies to Magic Music Wall **1.0.3**.
+Applies to Magic Music Wall **1.0.4**.
 
 [Documentation home](README.md) · [Contributing](../CONTRIBUTING.md)
 
@@ -61,7 +61,7 @@ Build the App first for the bundled VLC path. The second command generates a tem
 For native playback volume checks on Windows, run the opt-in console project against the VLC directory of an existing published payload:
 
 ```powershell
-dotnet run --project tests/MagicMusicWall.Playback.Checks -c Release -- --native-dir artifacts/release-staging/1.0.3/app/libvlc/win-x64
+dotnet run --project tests/MagicMusicWall.Playback.Checks -c Release -- --native-dir artifacts/release-staging/1.0.4/app/libvlc/win-x64
 ```
 
 Publish the payload first, or substitute another existing `libvlc/win-x64` directory. The check generates a temporary silent WAV and verifies VLC volume and mute state across track changes. It is separate from `dotnet test` and does not verify audible output quality or Bluetooth hardware.
@@ -102,24 +102,28 @@ MusicBrainz enrichment is a separate, explicitly started API workflow. `MediaIte
 
 `scripts\Publish.ps1` publishes a Windows x64 payload with its .NET runtime and VLC files. Keep the whole payload together; this is not a single-EXE distribution.
 
-Build release packages from a fresh, dedicated staging directory. Do not overwrite the folder of a running app and do not stage user data or personal media. These examples use the versioned staging directory `artifacts\release-staging\1.0.3\app`.
+Build release packages from a fresh, dedicated staging directory. Do not overwrite the folder of a running app and do not stage user data or personal media. These examples use the versioned staging directory `artifacts\release-staging\1.0.4\app`.
 
 Publish the staged payload with:
 
 ```powershell
-pwsh -File scripts/Publish.ps1 -OutputDirectory artifacts/release-staging/1.0.3/app -SkipArchive
+pwsh -File scripts/Publish.ps1 -OutputDirectory artifacts/release-staging/1.0.4/app -SkipArchive
 ```
 
 The publish script assembles the application, required runtime/native libraries, third-party notices/license texts, and **OfflineDocs**. It renders the Markdown documentation using PowerShell 7's `ConvertFrom-Markdown`. `-SkipArchive` leaves archive creation to the release-packaging script.
 
 ## Compile the installer and package the release
 
-Once the staged payload is ready:
+Official Windows releases use Azure Artifact Signing with the Public Trust profile for **Daniel Roberts Jr.** Install the x64 Windows SDK SignTool and Azure Artifact Signing client tools. Sign in with an authorized Azure CLI account. Set `MMW_SIGNING_CONFIG` to the path of the Azure metadata JSON or keep it in the ignored `installer/signing.json`. The metadata needs `Endpoint`, `CodeSigningAccountName` and `CertificateProfileName`. Keep the profile file and signing logs private. Optional overrides are `MMW_SIGNTOOL` and `MMW_SIGNING_DLIB`.
+
+Use a fresh staged publish from the reviewed commit. The **-Sign** option signs MagicMusicWall.exe and the app, Core and Streaming DLLs in place, then Inno Setup signs its uninstaller and installer. All signatures use SHA-256 and Microsoft timestamps. The portable archive uses the same signed files. Package-Release checks the signer and timestamp before building the ZIPs and checksums. For a local rehearsal only, omit **-Sign** and pass **-AllowUnsigned** to Package-Release.
+
+Build the signed release in this order:
 
 ```powershell
-.\scripts\Build-Installer.ps1 -PayloadDirectory .\artifacts\release-staging\1.0.3\app -OutputDirectory .\artifacts\release\1.0.3 -Version 1.0.3
-.\scripts\Package-ThirdPartySources.ps1 -OutputDirectory .\artifacts\release\1.0.3 -Version 1.0.3
-.\scripts\Package-Release.ps1 -PayloadDirectory .\artifacts\release-staging\1.0.3\app -OutputDirectory .\artifacts\release\1.0.3 -Version 1.0.3 -AdditionalAsset .\artifacts\release\1.0.3\MagicMusicWall-1.0.3-ThirdParty-Sources.zip
+.\scripts\Build-Installer.ps1 -Sign -PayloadDirectory .\artifacts\release-staging\1.0.4\app -OutputDirectory .\artifacts\release\1.0.4 -Version 1.0.4
+.\scripts\Package-ThirdPartySources.ps1 -OutputDirectory .\artifacts\release\1.0.4 -Version 1.0.4
+.\scripts\Package-Release.ps1 -PayloadDirectory .\artifacts\release-staging\1.0.4\app -OutputDirectory .\artifacts\release\1.0.4 -Version 1.0.4 -AdditionalAsset .\artifacts\release\1.0.4\MagicMusicWall-1.0.4-ThirdParty-Sources.zip
 ```
 
 `Build-Installer.ps1` also accepts `-IsccPath` when the Inno compiler is installed in a nonstandard location. `Package-Release.ps1` accepts `-InstallerPath` for an already built installer and `-AdditionalAsset` for reviewed release companion files. It packages prepared inputs; it does not rebuild the application.
@@ -127,13 +131,13 @@ Once the staged payload is ready:
 Expected release files (publish the six files other than the optional individual `.sha256` sidecars):
 
 ```text
-artifacts/release/1.0.3/
-  MagicMusicWall-1.0.3-Setup-x64.exe
-  MagicMusicWall-1.0.3-Setup-x64.exe.sha256
-  MagicMusicWall-1.0.3-Portable-x64.zip
-  MagicMusicWall-1.0.3-ThirdParty-Sources.zip
-  MagicMusicWall-1.0.3-ThirdParty-Sources.zip.sha256
-  MagicMusicWall-1.0.3-USB-Kit.zip
+artifacts/release/1.0.4/
+  MagicMusicWall-1.0.4-Setup-x64.exe
+  MagicMusicWall-1.0.4-Setup-x64.exe.sha256
+  MagicMusicWall-1.0.4-Portable-x64.zip
+  MagicMusicWall-1.0.4-ThirdParty-Sources.zip
+  MagicMusicWall-1.0.4-ThirdParty-Sources.zip.sha256
+  MagicMusicWall-1.0.4-USB-Kit.zip
   START-HERE.txt
   SHA256SUMS.txt
 ```
@@ -151,7 +155,7 @@ Verify the staged payload and final archives rather than assuming that a success
 - Verify download sizes and SHA-256 values after upload, and keep validation limits explicit in release notes.
 - Retain the component notices and any corresponding-source/relink materials required for the binaries being distributed.
 
-Do not claim a clean Windows install, ARM support, Bluetooth sound or physical TV playback based only on compilation, unit tests or screenshots. The current installer is unsigned; signing requires an appropriate publisher certificate and a separate release decision.
+Do not claim a clean Windows install, ARM support, Bluetooth sound or physical TV playback based only on compilation, unit tests or screenshots. Before publishing, verify the signed installer and installed uninstaller with Get-AuthenticodeSignature. Check the publisher and timestamp on the extracted portable binaries too.
 
 ## Focused visualizer checks
 

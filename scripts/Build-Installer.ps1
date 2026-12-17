@@ -3,7 +3,8 @@ param(
     [string]$PayloadDirectory,
     [string]$OutputDirectory,
     [string]$Version,
-    [string]$IsccPath
+    [string]$IsccPath,
+    [switch]$Sign
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -26,9 +27,17 @@ foreach ($asset in @('DigitalRCS.ico', 'wizard-side.png', 'wizard-small.png')) {
     if (-not (Test-Path -LiteralPath (Join-Path $projectRoot "installer\assets\$asset"))) { throw "Missing installer asset $asset. Run python installer/prepare-assets.py." }
 }
 $script = Join-Path $projectRoot 'installer\MagicMusicWall.iss'
-& $IsccPath "/DAppVersion=$releaseVersion" "/DPayloadDirectory=$payload" "/DReleaseOutputDirectory=$output" $script
+$compilerArgs = @("/DAppVersion=$releaseVersion", "/DPayloadDirectory=$payload", "/DReleaseOutputDirectory=$output")
+if ($Sign) {
+    . (Join-Path $projectRoot 'installer\Signing.ps1')
+    Invoke-MagicMusicWallSigning $payload
+    $compilerArgs += '/DUseCodeSigning'
+    $compilerArgs += Get-InnoSignToolArgument
+}
+& $IsccPath @compilerArgs $script
 if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed (exit $LASTEXITCODE)." }
 $installer = Join-Path $output "MagicMusicWall-$releaseVersion-Setup-x64.exe"
 if (-not (Test-Path -LiteralPath $installer)) { throw 'The compiler did not produce the expected installer.' }
+if ($Sign) { Assert-MagicMusicWallSignature $installer }
 Write-MagicMusicWallChecksums -Files @($installer) -Destination ($installer + '.sha256')
 Write-Output $installer

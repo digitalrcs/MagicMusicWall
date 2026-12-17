@@ -1,6 +1,6 @@
 # Get started with Magic Music Wall
 
-Applies to Magic Music Wall **1.0.3**.
+Applies to Magic Music Wall **1.0.4**.
 
 [All guides](README.md) · [Download the latest release](https://github.com/digitalrcs/MagicMusicWall/releases/latest)
 
@@ -12,7 +12,7 @@ On the release page, expand **Assets** and download the file ending in **Setup-x
 
 GitHub's **Source code (zip)** and green **Code** button are for developers. They are not the ready-to-run application. For a USB copy that runs without installation, follow the [portable instructions](WINDOWS-INSTALLER.md#run-the-portable-copy).
 
-The installer is unsigned. Use the official release and follow your PC's security policy. [Installation and updating details](WINDOWS-INSTALLER.md).
+The official 1.0.4 installer and MagicMusicWall.exe are digitally signed by **Daniel Roberts Jr.** Use the official release and follow your PC's security policy. [Installation and updating details](WINDOWS-INSTALLER.md).
 
 ## 2. Hear your first song
 

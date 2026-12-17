@@ -5,6 +5,7 @@ artifacts/
 TestResults/
 *.user
 *.suo
+installer/signing.json
 **/Data/
 dist/
 *.log

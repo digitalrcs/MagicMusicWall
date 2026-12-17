@@ -1,5 +1,9 @@
 # Release validation
 
+## Version 1.0.4 Windows signing
+
+This release changes packaging and documentation. The signing check rejects the unsigned 1.0.3 installer. For official 1.0.4 downloads, verify the publisher **Daniel Roberts Jr.** and the timestamp on Setup, the installed uninstaller, MagicMusicWall.exe and the three MagicMusicWall DLLs. The [installer guide](WINDOWS-INSTALLER.md) describes the Windows checks. Earlier playback and Bluetooth results remain below.
+
 ## Version 1.0.3 Bluetooth remote
 
 The Windows Release build passed all 26 native session checks with `MMW_CHECK_BLUETOOTH=1`. The optional checks search for Bluetooth audio and reject an unknown selection without connecting a device. The 244 streaming tests passed, including guest restrictions on both Bluetooth routes.

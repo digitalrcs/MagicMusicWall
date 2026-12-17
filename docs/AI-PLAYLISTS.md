@@ -1,6 +1,6 @@
 # AI playlists and saved song notes
 
-Applies to Magic Music Wall **1.0.3**.
+Applies to Magic Music Wall **1.0.4**.
 
 This guide covers the current AI assistant, including the song/folder picker, incremental results and review modes.
 

@@ -1,6 +1,6 @@
 # Listen to your collection
 
-Applies to Magic Music Wall **1.0.3**.
+Applies to Magic Music Wall **1.0.4**.
 
 [Documentation home](README.md) · [Install first](WINDOWS-INSTALLER.md)
 

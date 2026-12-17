@@ -4,7 +4,8 @@ param(
     [string]$OutputDirectory,
     [string]$Version,
     [string]$InstallerPath,
-    [string[]]$AdditionalAsset = @()
+    [string[]]$AdditionalAsset = @(),
+    [switch]$AllowUnsigned
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -21,6 +22,13 @@ if ($installerFile.Length -lt 1MB) { throw 'The installer is unexpectedly small.
 $installerVersion = ([string]$installerFile.VersionInfo.ProductVersion).Trim()
 if ($installerVersion -ne $releaseVersion -and $installerVersion -ne ($releaseVersion + '.0')) {
     throw "Installer version $installerVersion does not match requested $releaseVersion."
+}
+$signatureNote = 'Local rehearsal build. Publisher signatures have not been verified.'
+if (!$AllowUnsigned) {
+    . (Join-Path $projectRoot 'installer\Signing.ps1')
+    Assert-MagicMusicWallSignature $installer
+    foreach ($file in Get-MagicMusicWallSigningFiles $payload) { Assert-MagicMusicWallSignature $file }
+    $signatureNote = 'Check the Digital Signatures tab on Setup and MagicMusicWall.exe for Daniel Roberts Jr.'
 }
 $installerTarget = Join-Path $output $installerName
 if ($installer -ine $installerTarget) { Copy-Item -LiteralPath $installer -Destination $installerTarget -Force }
@@ -73,7 +81,7 @@ files does not. TMDB movie lookup needs your optional token in Setup.
 
 CHECK THE DOWNLOAD
 SHA256SUMS.txt lists the SHA-256 hashes of the files inside this kit.
-The installer is unsigned unless the release page explicitly states otherwise.
+$signatureNote
 Only use the package from the official project release. Do not disable Windows
 security to run an untrusted download.
 
