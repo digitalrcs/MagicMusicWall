@@ -17,8 +17,22 @@ public partial class MainWindow
     private const string QueueDragFormat = "MagicMusicWall.QueueOccurrence";
     private sealed record QueueDrag(MainWindow Owner, long Revision, int Index);
 
+    private ListBoxItem? _currentQueueRow;
+
+    private void UpdateQueueMarker()
+    {
+        // The same file can appear more than once. Mark its playing occurrence independently of selection.
+        var row = _current is not null && _queueIndex >= 0 && _queueIndex < _queue.Count
+            ? QueueList.ItemContainerGenerator.ContainerFromIndex(_queueIndex) as ListBoxItem : null;
+        if (ReferenceEquals(row, _currentQueueRow)) return;
+        _currentQueueRow?.ClearValue(FrameworkElement.TagProperty);
+        _currentQueueRow = row;
+        if (row is not null) row.Tag = "Current  ";
+    }
+
     private void InitializeQueueInteractions()
     {
+        QueueList.ItemContainerGenerator.StatusChanged += (_, _) => UpdateQueueMarker();
         _queue.CollectionChanged += (_, _) => _queueRevision++;
         QueueList.AllowDrop = true;
         QueueList.PreviewMouseLeftButtonDown += (_, e) =>
@@ -213,7 +227,8 @@ public partial class MainWindow
                 _queueIndex = -1; _current = null; _pendingSessionPosition = null;
                 NowTitle.Text = "Nothing playing yet"; NowArtist.Text = "Queue is empty";
             }
-            QueueList.SelectedIndex = _queueIndex;
+            QueueList.UnselectAll();
+            UpdateQueueMarker();
             Status($"Removed {removing.Length:N0} queue items. Undo queue edit restores them.");
         }
         finally { _queueChanging = false; }

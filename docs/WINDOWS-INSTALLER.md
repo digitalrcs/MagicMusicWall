@@ -1,6 +1,6 @@
 # Install Magic Music Wall or carry it on USB
 
-Applies to Magic Music Wall **1.0.4**.
+Applies to Magic Music Wall **1.0.5**. See [Update an existing copy](#update-an-existing-copy) for in-app updates starting in 1.0.5.
 
 [Documentation home](README.md)
 
@@ -12,9 +12,9 @@ Get the files from the project's [GitHub Releases page](https://github.com/digit
 
 | Download | Use it for |
 | --- | --- |
-| `MagicMusicWall-1.0.4-Setup-x64.exe` | Install on a Windows PC, including from a USB drive. |
-| `MagicMusicWall-1.0.4-Portable-x64.zip` | Extract and run without installing. Keep the extracted folder together. |
-| `MagicMusicWall-1.0.4-USB-Kit.zip` | Carry the installer, portable ZIP, instructions and checksums in one download. |
+| `MagicMusicWall-1.0.5-Setup-x64.exe` | Install on a Windows PC, including from a USB drive. |
+| `MagicMusicWall-1.0.5-Portable-x64.zip` | Extract and run without installing. Keep the extracted folder together. |
+| `MagicMusicWall-1.0.5-USB-Kit.zip` | Carry the installer, portable ZIP, instructions and checksums in one download. |
 | `SHA256SUMS.txt` | Compare downloaded files with the published checksums. |
 | GitHub source archives | Developers who want to inspect or build the code. These are not the ready-to-run app. |
 
@@ -24,7 +24,7 @@ This release targets **Windows 11 on Intel/AMD x64 PCs**. The installer permits 
 
 ## Install on this PC
 
-1. Copy or download `MagicMusicWall-1.0.4-Setup-x64.exe` to the PC, or open it from your USB drive.
+1. Copy or download `MagicMusicWall-1.0.5-Setup-x64.exe` to the PC, or open it from your USB drive.
 2. Close any running copy of Magic Music Wall before continuing.
 3. Open the installer and follow its pages. The default location is `%LOCALAPPDATA%\Programs\MagicMusicWall` for your Windows account.
 4. Choose whether to create a desktop shortcut and register music file types with MagicMusicWall, then finish the installation.
@@ -34,7 +34,7 @@ The installer normally does not need administrator rights. It does not copy your
 
 The Start menu also has **Magic Music Wall documentation**, which opens the included offline guides.
 
-For version 1.0.4, right-click the installer and select **Properties → Digital Signatures**. Select **Daniel Roberts Jr.** and open **Details** to check that Windows reports a valid signature. Setup displays DigitalRCS.com as the app publisher. The portable app also carries this signature after extraction. Windows may still display a reputation warning. Check that you downloaded the intended release and compare its checksum; do not disable Windows security to install it. Follow any restrictions set by your PC's owner or administrator.
+For version 1.0.5, right-click the installer and select **Properties → Digital Signatures**. Select **Daniel Roberts Jr.** and open **Details** to check that Windows reports a valid signature. Setup displays DigitalRCS.com as the app publisher. The portable app also carries this signature after extraction. Windows may still display a reputation warning. Check that you downloaded the intended release and compare its checksum; do not disable Windows security to install it. Follow any restrictions set by your PC's owner or administrator.
 
 ## Double-click music files
 
@@ -62,7 +62,7 @@ Installing on a second PC does not automatically transfer the first PC's library
 
 ## Run the portable copy
 
-1. Extract `MagicMusicWall-1.0.4-Portable-x64.zip` to a writable folder on the USB drive. Do not run the app from inside the ZIP.
+1. Extract `MagicMusicWall-1.0.5-Portable-x64.zip` to a writable folder on the USB drive. Do not run the app from inside the ZIP.
 2. Keep all extracted files and subfolders together; the player needs its bundled runtime and VLC files.
 3. Open **Start-MagicMusicWall.cmd**. This starts portable mode and keeps the library/settings in the adjacent **Data** folder.
 4. For music you want to carry, create a **Media** folder inside the extracted app folder and copy your music there. Add it through **Manage folders → Add folders…** or **Add files…**. Other reachable locations can also be added.
@@ -78,7 +78,15 @@ The package also includes **OfflineDocs**. Open its `index.html` to read these g
 
 ## Update an existing copy
 
-For an installed copy, close the app and run the new installer. Keep the same install location. Your library and settings remain in `%LOCALAPPDATA%\MagicMusicWall`, separate from the program files.
+**Getting the updater for the first time** — Versions through 1.0.4 need one manual upgrade. Close the app and run the new signed installer from [GitHub Releases](https://github.com/digitalrcs/MagicMusicWall/releases). Keep the same install location. Your library and settings remain in `%LOCALAPPDATA%\MagicMusicWall`, separate from the program files.
+
+In builds with the updater, the player checks GitHub for the latest stable version when it starts. To turn off this request, clear **Setup → TV & data → Check GitHub for app updates at startup** and save settings. You can still select **Check for updates** below Library tools. An offline startup check fails quietly.
+
+1. Select **Update to** followed by the new version number and confirm the download. Music can keep playing. Select the progress button to cancel.
+2. The player checks the file size, SHA-256 checksum, product, version, Windows signature, timestamp and publisher. If a check fails, the installer won't run.
+3. When you're ready to stop playback, confirm installation. The player saves the listening session, closes and reopens after installation. Your usual queue restoration and playback preferences apply. Declining discards the download.
+
+Portable mode opens the release page for a manual ZIP update. It never runs the Windows installer.
 
 For a portable copy, close the app, back up its **Data** folder, and extract the new portable release into a separate folder first. Keep your existing Data and media when moving to the updated folder. Do not replace your working Data folder with a new empty one.
 
@@ -95,7 +103,7 @@ Back up the active data folder while the app is closed. It holds your playlist r
 This optional PowerShell command prints an installer's SHA-256 checksum:
 
 ```powershell
-Get-FileHash .\MagicMusicWall-1.0.4-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\MagicMusicWall-1.0.5-Setup-x64.exe -Algorithm SHA256
 ```
 
 Compare the full value with `SHA256SUMS.txt` for the same release. Matching values show that the file matches the published package; they do not replace your normal software-trust checks.

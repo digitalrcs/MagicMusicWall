@@ -18,10 +18,14 @@ public partial class MainWindow
             ? ItemsControl.ContainerFromElement(QueueList, source) as ListBoxItem : null;
         if (row is not null && row.DataContext is MediaItem)
         {
-            row.IsSelected = true;
+            if (!row.IsSelected)
+            {
+                QueueList.UnselectAll();
+                row.IsSelected = true;
+            }
             row.Focus();
         }
-        else QueueList.SelectedIndex = -1;
+        else QueueList.UnselectAll();
     }
     private void QueueList_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {

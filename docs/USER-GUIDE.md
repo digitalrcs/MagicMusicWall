@@ -1,6 +1,6 @@
 # Listen to your collection
 
-Applies to Magic Music Wall **1.0.4**.
+Applies to Magic Music Wall **1.0.5**.
 
 [Documentation home](README.md) · [Install first](WINDOWS-INSTALLER.md)
 
@@ -84,6 +84,8 @@ Scanning does not move or delete media. If a USB drive or share is disconnected,
 The destination chooser opens only when adding songs. Clicking a playlist in the left sidebar changes what you are browsing. Smart playlists are filled by rules and cannot accept manual additions.
 
 ### Save the current queue
+
+In **Up next**, **Current** identifies the playing entry even when you select another row. Right-click an unselected song to remove just that occurrence without restarting playback. Right-click inside a selected group to remove the group. Removing the current entry intentionally changes playback.
 
 Click **Save queue** above **Up next**, enter a new playlist name, and confirm. The saved playlist opens; the current queue/playback continues. The left-side **+** dialog also offers **Current queue** when it contains songs.
 

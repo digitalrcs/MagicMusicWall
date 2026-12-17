@@ -53,3 +53,6 @@ Documentation screenshots show the current application with demonstration metada
 - Cloud sync, a plugin framework, extra AI providers and additional visualizer styles were outside this release.
 
 AgentChat's shared task board and pinned decisions coordinated this work. The installed AgentChat version exposes no whiteboard canvas/API. LM Studio supplied bounded regression suggestions; they were reviewed, corrected where necessary and checked against actual behavior.
+## In-app update checks for builds after 1.0.4
+
+Publish the stable tag `vX.Y.Z` with the timestamped signed `MagicMusicWall-X.Y.Z-Setup-x64.exe` and confirm GitHub reports its SHA-256 digest. Test an older updater-enabled installation on a disposable Windows account. Check startup detection, disabled checks, manual retry offline and cancellation during playback. Confirm the verified upgrade reopens once, preserves file association choices and restores the queue and elapsed time according to preferences. Confirm normal silent setup without `/MMWUPDATE=1` stays closed. Test portable mode separately with a backed-up Data folder.

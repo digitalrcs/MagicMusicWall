@@ -23,6 +23,7 @@ public partial class SetupWindow : Window
         RepeatQueue.IsChecked = _draft.RepeatQueue;
         RepeatOne.IsChecked = _draft.RepeatOne;
         RestoreSession.IsChecked = _draft.RestoreSession;
+        CheckForUpdates.IsChecked = _draft.CheckForUpdates;
         ResumePlayback.IsChecked = _draft.ResumePlayback;
         CompactLayout.IsChecked = _draft.CompactLayout;
         WatchFolders.IsChecked = _draft.WatchFolders;
@@ -138,6 +139,7 @@ public partial class SetupWindow : Window
         if (newPassphraseHash is not null) updated.RemotePassphraseHash = newPassphraseHash;
         updated.RepeatOne = RepeatOne.IsChecked == true;
         updated.RestoreSession = RestoreSession.IsChecked == true;
+        updated.CheckForUpdates = CheckForUpdates.IsChecked == true;
         updated.ResumePlayback = ResumePlayback.IsChecked == true;
         updated.CompactLayout = CompactLayout.IsChecked == true;
         updated.WatchFolders = WatchFolders.IsChecked == true;
@@ -165,6 +167,7 @@ public partial class SetupWindow : Window
         RepeatQueue.IsChecked = _draft.RepeatQueue;
         RepeatOne.IsChecked = _draft.RepeatOne;
         RestoreSession.IsChecked = _draft.RestoreSession;
+        CheckForUpdates.IsChecked = _draft.CheckForUpdates;
         ResumePlayback.IsChecked = _draft.ResumePlayback;
         CompactLayout.IsChecked = _draft.CompactLayout;
         WatchFolders.IsChecked = _draft.WatchFolders;

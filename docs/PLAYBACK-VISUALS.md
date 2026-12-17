@@ -1,6 +1,6 @@
-# Playback visuals (version 1.0.4)
+# Playback visuals (version 1.0.5)
 
-Applies to Magic Music Wall **1.0.4**.
+Applies to Magic Music Wall **1.0.5**.
 
 ## More room for playlists
 

@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.0.4"
+  #define AppVersion "1.0.5"
 #endif
 #ifndef PayloadDirectory
   #error PayloadDirectory must point to a clean self-contained published application.
@@ -139,7 +139,14 @@ Name: "{group}\DigitalRCS.com"; Filename: "https://digitalrcs.com"
 Name: "{autodesktop}\Magic Music Wall"; Filename: "{app}\MagicMusicWall.exe"; WorkingDir: "{app}"; IconFilename: "{app}\Assets\DigitalRCS.ico"; Tasks: desktopicon
 
 [Run]
+Filename: "{app}\MagicMusicWall.exe"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent; Check: IsAppUpdate
 Filename: "{app}\MagicMusicWall.exe"; Description: "Launch Magic Music Wall"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
 [Messages]
 WelcomeLabel2=This installs [name/ver] for your Windows account.%n%nPlay your own music and videos, build playlists, and control playback from your home network.%n%nYour library, settings and media are kept when upgrading or uninstalling. Close Magic Music Wall before continuing.
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:MMWUPDATE|0}') = '1';
+end;

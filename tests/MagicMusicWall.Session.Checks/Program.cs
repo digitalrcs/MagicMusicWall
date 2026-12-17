@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Input;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -108,6 +109,46 @@ internal static class Program
                 await Invoke(window, "PlayIndex", 2, null, false, true);
                 await Wait(() => player.IsPlaying && player.Time >= 8500, "restored seek");
                 Check(player.Volume == 0, "fixture playback stays silent");
+                queueList.UnselectAll();
+                queueList.SelectedIndex = 2;
+                void RightClickQueueRow(int index)
+                {
+                    queueList.UpdateLayout();
+                    var row = (ListBoxItem)queueList.ItemContainerGenerator.ContainerFromIndex(index);
+                    row.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
+                        { RoutedEvent = Mouse.PreviewMouseDownEvent });
+                }
+                RightClickQueueRow(1);
+                Check(((int[])Call(window, "SelectedQueueIndices")!).SequenceEqual([1]), "right-click targets only the newly clicked song");
+                bool IsCurrent(int index) => ((ListBoxItem)queueList.ItemContainerGenerator.ContainerFromIndex(index)).Tag is string;
+                Check(!IsCurrent(0) && !IsCurrent(1) && IsCurrent(2), "current marker stays on the playing occurrence while editing another song");
+                var beforeRemoval = Field<int>(window, "_playVersion");
+                Call(window, "QueueRemove_Click", queueList, new RoutedEventArgs());
+                await Wait(() => !Field<bool>(window, "_queueChanging"), "queue removal");
+                var remote = await bridge.GetStateAsync(CancellationToken.None);
+                using (var loaded = player.Media)
+                    Check(queue.Select(x => x.Id).SequenceEqual(["a","a"]) && remote.CurrentQueueIndex == 1 &&
+                        remote.Title == queue[1].Title && remote.CurrentId == queue[1].Id &&
+                        ((TextBlock)window.FindName("NowTitle")).Text == remote.Title &&
+                        new Uri(loaded!.Mrl).LocalPath == queue[1].Path && player.IsPlaying && player.Time >= 8500 &&
+                        Field<int>(window, "_playVersion") == beforeRemoval, "remove keeps VLC file, elapsed time and desktop/remote identity aligned");
+                Check(queueList.SelectedItems.Count == 0, "remove does not reselect the playing row for another removal");
+                await Invoke(window, "UndoQueueAsync");
+                RightClickQueueRow(0);
+                Check(((int[])Call(window, "SelectedQueueIndices")!).SequenceEqual([0]), "right-click targets the exact duplicate");
+                ((ListBoxItem)queueList.ItemContainerGenerator.ContainerFromIndex(1)).IsSelected = true;
+                RightClickQueueRow(1);
+                Check(((int[])Call(window, "SelectedQueueIndices")!).SequenceEqual([0,1]), "right-click inside deliberate multi-selection keeps the group");
+                await bridge.ExecuteAsync(new MagicMusicWall.Streaming.RemoteCommand("remove-queue-item", ItemId: "a", QueueIndex: 0), CancellationToken.None);
+                queueList.UpdateLayout();
+                remote = await bridge.GetStateAsync(CancellationToken.None);
+                using (var loaded = player.Media)
+                    Check(queue.Select(x => x.Id).SequenceEqual(["b", "a"]) && !IsCurrent(0) && IsCurrent(1) &&
+                        remote.CurrentQueueIndex == 1 && remote.Title == queue[1].Title &&
+                        ((TextBlock)window.FindName("NowTitle")).Text == remote.Title &&
+                        new Uri(loaded!.Mrl).LocalPath == queue[1].Path && Field<int>(window, "_playVersion") == beforeRemoval,
+                        "remote removal of earlier duplicate preserves playing file, title and marker");
+                await Invoke(window, "UndoQueueAsync");
                 Call(window, "MoveQueueItem", 0, 2);
                 Check(Field<int>(window, "_queueIndex") == 1, "moving a duplicate across current preserves current occurrence");
                 var version = Field<int>(window, "_playVersion");

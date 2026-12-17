@@ -130,6 +130,7 @@
      <Button Content="Open data folder" Click="OpenData_Click" HorizontalAlignment="Left" Margin="0,10,0,0"/>
      <TextBlock Text="Back up this folder to preserve your playlists and preferences. Music and movies remain in their original folders." Style="{StaticResource Help}"/>
      <StackPanel Orientation="Horizontal" Margin="0,8,0,0"><Image Source="Assets/digitalrcs-logo.png" Width="32" Height="32"/><TextBlock x:Name="AppVersionLabel" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0"/></StackPanel>
+     <CheckBox x:Name="CheckForUpdates" Content="Check GitHub for app updates at startup" Margin="0,12,0,8"/>
     </StackPanel></ScrollViewer>
    </TabItem>
   </TabControl>

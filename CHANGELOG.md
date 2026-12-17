@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.5 — App updates and queue selection
+
+- Check for stable GitHub releases at startup or on demand. Download and verify signed updates before choosing when to restart.
+- Mark the current queue entry independently of selection. Right-clicking a different song targets that song alone, and removing it keeps playback uninterrupted.
+
 ## 1.0.4 — Signed Windows release
 
 - Sign the Windows app, project DLLs, installer and embedded uninstaller with Azure Artifact Signing. The portable and USB packages include the signed binaries.

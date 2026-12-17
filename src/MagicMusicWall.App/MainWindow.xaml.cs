@@ -88,6 +88,7 @@ public partial class MainWindow : Window
             if (startupFiles is { Length: > 0 }) await OpenFilesAsync(startupFiles);
             if (_closing) return;
             await ConfigureRemote();
+            StartUpdateChecks();
             var i = Array.IndexOf(App.Arguments, "--import");
             if (i >= 0 && i + 1 < App.Arguments.Length) await ImportPaths([App.Arguments[i + 1]]);
             else if (startupFiles is not { Length: > 0 } && _settings.RescanOnStartup) await RescanLibrary();
@@ -360,6 +361,7 @@ public partial class MainWindow : Window
         }
         _queueIndex = index; _current = item;
         QueueList.SelectedIndex = index; ScrollQueueIndexIntoView(index);
+        UpdateQueueMarker();
         NowTitle.Text = item.Title; NowArtist.Text = string.IsNullOrWhiteSpace(item.Artist) ? Path.GetFileName(item.Path) : item.Artist;
         var version = ++_playVersion;
         if (!recordPlay) _recordedPlayVersion = version; // An output-route restart is not a new listening event.
@@ -609,6 +611,7 @@ public partial class MainWindow : Window
         SeekSlider.CancelSeek();
         StopVisuals();
         _closing = true; _timer.Stop(); _saveTimer.Stop(); ++_playVersion; IsEnabled = false;
+        _updateOperation?.Cancel();
         try
         {
             await SaveListeningSessionAsync();

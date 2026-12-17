@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Applies to Magic Music Wall **1.0.4**.
+Applies to Magic Music Wall **1.0.5**.
 
 [Documentation home](README.md)
 

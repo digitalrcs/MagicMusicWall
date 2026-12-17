@@ -14,6 +14,7 @@ public partial class App : Application
     public static string[] Arguments { get; private set; } = [];
     public static bool IsPortable { get; private set; }
     internal static string? RestoreBackupOnExit { get; set; }
+    internal static FileStream? InstallerOnExit { get; set; }
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -72,6 +73,21 @@ public partial class App : Application
             catch (Exception ex) { MessageBox.Show("Restore did not complete. Your pre-restore backup is retained in the app data folder.\n\n" + ex.Message, "Restore failed", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
         _instanceMutex?.ReleaseMutex(); _instanceMutex?.Dispose();
+        if (InstallerOnExit is { } installer)
+        {
+            using (installer)
+            try
+            {
+                var start = new System.Diagnostics.ProcessStartInfo(installer.Name)
+                {
+                    UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(installer.Name)!
+                };
+                foreach (var arg in new[] { "/SILENT", "/NORESTART", "/MMWUPDATE=1", "/DIR=" + Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory) })
+                    start.ArgumentList.Add(arg);
+                using var setup = System.Diagnostics.Process.Start(start) ?? throw new IOException("Installer did not start.");
+            }
+            catch (Exception ex) { MessageBox.Show("Reopen Magic Music Wall and try updating again.\n\n" + ex.Message, "Update failed"); }
+        }
         base.OnExit(e);
         if (restart && Environment.ProcessPath is { } executable)
         {

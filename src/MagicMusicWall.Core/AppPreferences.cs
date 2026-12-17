@@ -32,6 +32,7 @@ public sealed class AppPreferences
     public bool RepeatQueue { get; set; }
     public bool RepeatOne { get; set; }
     public bool RestoreSession { get; set; } = true;
+    public bool CheckForUpdates { get; set; } = true;
     public bool ResumePlayback { get; set; }
     public bool CompactLayout { get; set; }
     public double WindowWidth { get; set; } = 1420;

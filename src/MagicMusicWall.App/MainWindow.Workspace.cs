@@ -203,6 +203,7 @@ public partial class MainWindow
     }
     private async void UpdateWorkspacePlayback()
     {
+        UpdateQueueMarker();
         if (_miniTitle is not null) _miniTitle.Text = NowTitle.Text + " · " + NowArtist.Text;
         var seconds = _queue.Skip(Math.Max(0, _queueIndex)).Sum(i => double.IsFinite(i.DurationSeconds) ? Math.Clamp(i.DurationSeconds, 0, 864000) : 0);
         seconds = Math.Max(0, seconds - Math.Max(0, _pendingSessionPosition ?? _player.Time) / 1000d);
